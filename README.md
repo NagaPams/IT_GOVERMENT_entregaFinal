@@ -42,7 +42,3 @@ Documentos_fuente/    Documentos del proyecto de los que sale el contenido
 | `BIA-Tactico_Seguridad_de_Red.docx` | BIA de seguridad de red |
 | `BIA-Tactico_Mantenimiento.docx` | BIA de mantenimiento |
 
-## Ver la página en tu equipo
-
-Abre `docs/index.html` en el navegador. No requiere instalación ni compilación; solo usa internet para cargar la fuente Archivo de Google Fonts.
-
