@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Infraestructura de red ESCOM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: un equipo técnico que explica su servicio con hechos y compromisos medibles.
+   IDEA: la página se comporta como un rack bien armado: panel de parcheo, unidades de rack, etiquetas.
+   PICTURE: panel de parcheo con cables de color por VLAN, filtrable, sobre un campo cobalto.
+   COLOUR and TYPE: cobalto, acero, tinta, aqua (fibra OM4), rojo y amarillo de patch cord; Archivo en anchos expandido y normal.
+   LAYOUT: portada cobalto a todo lo ancho, luego bandas de acero con unidades de rack y tablas de compromisos. */
+:root{color-scheme:light dark;--steel:light-dark(#e9ecf1,#0e1420);--plate:light-dark(#fff,#161e2d);--ink:light-dark(#111827,#e8ecf3);--mute:light-dark(#4b5567,#9aa5b8);--line:light-dark(#cdd3dc,#2a3447);--cobalt:#1f3fbf;--aqua:light-dark(#0f8f89,#2fd3c9);--red:light-dark(#c9302c,#ff6b66);--yel:#f2b705;--blue:#5b86ff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--steel);color:var(--ink);font:16px/1.6 "Archivo",system-ui,sans-serif;font-stretch:100%;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.05;text-wrap:balance;font-stretch:125%;font-weight:800;letter-spacing:-.01em}h2{font-size:clamp(28px,4vw,42px)}h3{font-size:19px;line-height:1.2;font-stretch:112%;font-weight:700}
+p{max-width:68ch;text-wrap:pretty;margin:0}.lead{color:var(--mute);font-size:17px;margin:14px 0 30px}
+.band{padding:clamp(36px,5vw,80px) max(5vw,16px)}.wrap{max-width:1240px;margin-inline:auto}
+.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:72px;scroll-behavior:smooth}
+table{border-collapse:collapse;width:100%;background:var(--plate)}th,td{text-align:start;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--mute);font-weight:600}
+button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--yel);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.top{background:var(--cobalt);color:#fff}
+.top .wrap{display:flex;gap:20px;align-items:center;padding:12px max(5vw,16px)}
+.brand{font-weight:800;font-stretch:125%;white-space:nowrap;font-size:17px}
+.nav{display:flex;gap:2px;margin-inline-start:auto}
+.nav a{color:#fff;text-decoration:none;padding:10px 12px;border-radius:4px;font-size:15px;white-space:nowrap;opacity:.88}.nav a:hover{opacity:1;background:#ffffff1f}
+@media(max-width:900px){.top .wrap{flex-wrap:wrap}.nav{margin:0;width:100%}}
+.hero{background:var(--cobalt);color:#fff;padding-top:clamp(20px,3vw,40px)}
+.hero h1{font-size:clamp(36px,6vw,68px);max-width:15ch}
+.hero .lead{color:#dfe6ff;max-width:60ch}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:clamp(28px,4vw,44px);border-top:1px solid #ffffff55}
+.facts div{padding:16px 16px 0 0}.facts b{display:block;font-size:clamp(20px,2.4vw,26px);font-stretch:118%;white-space:nowrap}.facts span{font-size:14px;color:#cfd8ff}
+@media(max-width:760px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.facts div{padding-bottom:14px}}
+</style>
+<header class="top"><div class="wrap">
+  <div class="brand">Cómputo ESCOM</div>
+  <nav class="nav scroll" aria-label="Secciones">
+    <a href="#servicios">Servicios</a><a href="#arquitectura">Arquitectura</a><a href="#sla">Niveles de servicio</a><a href="#continuidad">Continuidad</a><a href="#riesgos">Riesgos</a><a href="#equipo">Equipo</a>
+  </nav>
+</div></header>
+
+<style>
+.panel{margin-top:clamp(28px,4vw,48px);background:#0d1424;border-radius:10px;padding:clamp(14px,2vw,22px);box-shadow:0 30px 60px -30px #00000080}
+.panel svg{display:block;width:100%;height:auto}
+.panel .face{fill:#1b2438}.panel .ear{fill:#273149}.panel .hole{fill:#0d1424}
+.panel .port{fill:#05080f;stroke:#3a4560;stroke-width:1}
+.panel text{font:600 10px "Archivo",sans-serif;fill:#8f9bb5}
+.cord{transition:opacity .25s}.cord.dim{opacity:.12}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.filters button{border:1px solid #3a4560;background:transparent;color:#e8ecf3;border-radius:99px;padding:9px 14px;min-height:44px;display:inline-flex;align-items:center;gap:8px;font-size:15px}
+.filters button[aria-pressed=true]{background:#e8ecf3;color:#0d1424;border-color:#e8ecf3}
+.filters i{width:12px;height:12px;border-radius:2px;display:inline-block}
+.filters small{color:#8f9bb5;font-size:13px;margin-inline-start:auto}
+.cap{color:#dfe6ff;font-size:15px;margin-top:10px;min-height:3em}
+</style>
+<section class="band hero"><div class="wrap">
+  <h1>Una red ordenada, etiquetada y lista para crecer</h1>
+  <p class="lead">Diseñamos, instalamos y mantenemos la infraestructura física de red de la institución. Sustituimos el cableado Cat 5e sin etiquetar por cableado estructurado certificado, equipos empresariales y una red segmentada en VLAN.</p>
+  <div class="panel">
+    <svg viewBox="0 0 960 250" id="pp" role="img" aria-label="Panel de parcheo con cables por VLAN"></svg>
+    <div class="filters" role="group" aria-label="Mostrar cables por red">
+      <button data-v="all" aria-pressed="true">Todas</button>
+      <button data-v="u" aria-pressed="false"><i style="background:var(--blue)"></i>Usuarios</button>
+      <button data-v="a" aria-pressed="false"><i style="background:#ff6b66"></i>Administración</button>
+      <button data-v="g" aria-pressed="false"><i style="background:var(--yel)"></i>Invitados</button>
+      <button data-v="f" aria-pressed="false"><i style="background:#2fd3c9"></i>Fibra troncal</button>
+      <small>Asignación de puertos ilustrativa</small>
+    </div>
+    <p class="cap" id="cap" aria-live="polite"></p>
+  </div>
+  <div class="facts">
+    <div><b>99 %</b><span>Disponibilidad mensual, servicio 24/7</span></div>
+    <div><b>1 h</b><span>Atención de una falla crítica</span></div>
+    <div><b>8 h hábiles</b><span>Solución de una falla crítica</span></div>
+    <div><b>&lt; 10 min</b><span>Alerta cuando un equipo se cae</span></div>
+  </div>
+</div></section>
+
+<style>
+.svc{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(24px,4vw,56px);align-items:start}
+.rack{background:#1b2438;border-radius:8px;padding:10px 26px;position:relative}
+.rack::before,.rack::after{content:"";position:absolute;top:10px;bottom:10px;width:10px;background:repeating-linear-gradient(#0d1424 0 6px,transparent 6px 18px);left:8px}.rack::after{left:auto;right:8px}
+.unit{background:var(--plate);border-radius:3px;padding:14px 16px;margin:6px 0;display:grid;grid-template-columns:10px minmax(0,1fr);gap:14px;align-items:start}
+.unit .led{width:10px;height:10px;border-radius:50%;margin-top:6px;background:var(--aqua);box-shadow:0 0 0 3px color-mix(in srgb,var(--aqua) 25%,transparent)}
+.unit h3{font-size:17px}.unit p{color:var(--mute);font-size:15px;margin-top:2px}
+.ben{list-style:none;padding:0;margin:0}.ben li{padding:14px 0;border-bottom:1px solid var(--line)}.ben b{display:block}.ben span{color:var(--mute);font-size:15px}
+.who{margin-top:30px;display:grid;gap:12px}.who div{background:var(--plate);border-radius:6px;padding:14px 16px;border-inline-start:4px solid var(--cobalt)}.who span{display:block;color:var(--mute);font-size:15px}
+@media(max-width:860px){.svc{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="servicios"><div class="wrap">
+  <h2>Qué incluye el servicio</h2>
+  <p class="lead">Siete componentes que se entregan juntos, del ducto al Wi-Fi.</p>
+  <div class="svc">
+    <div class="rack" id="rack"></div>
+    <div>
+      <h3>Lo que gana la institución</h3>
+      <ul class="ben" id="ben"></ul>
+      <div class="who">
+        <h3>A quién atendemos</h3>
+        <div><b>Personal y usuarios</b><span>Videollamadas, nube y sistemas internos en el trabajo diario.</span></div>
+        <div><b>Personal de TI</b><span>Opera, diagnostica y mantiene la red con documentación al día.</span></div>
+        <div><b>Visitantes</b><span>Wi-Fi de invitados con portal cautivo, aislado de la red interna.</span></div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.arch{background:var(--plate)}
+.layers{display:grid;gap:10px;max-width:980px;margin-inline:auto}
+.layer{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:16px;align-items:center;border-radius:8px;padding:14px 18px;background:color-mix(in srgb,var(--c) 12%,var(--plate));border:1.5px solid color-mix(in srgb,var(--c) 55%,transparent)}
+.layer h3{font-size:16px}.layer p{font-size:15px;color:var(--mute)}
+.link{font-size:13px;color:var(--mute);position:relative;height:26px}
+.link::before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:2px solid var(--c,var(--line))}
+.link span{position:absolute;left:calc(50% + 12px);top:3px;white-space:nowrap}
+.ends{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}@media(max-width:860px){.ends{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.end{border-radius:8px;padding:12px 14px;border:1.5px solid var(--c);background:color-mix(in srgb,var(--c) 12%,var(--plate))}.end b{display:block}.end span{font-size:14px;color:var(--mute)}
+@media(max-width:640px){.layer{grid-template-columns:minmax(0,1fr);gap:4px}.ends{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band arch" id="arquitectura"><div class="wrap">
+  <h2>Arquitectura del servicio</h2>
+  <p class="lead">Topología en estrella extendida con capas de acceso, distribución y núcleo, tal como se documenta en la cédula de servicio.</p>
+  <div class="layers" id="layers"></div>
+</div></section>
+
+<style>
+.impl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.steps{list-style:none;padding:0;margin:0;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.steps li::before{content:counter(s);width:30px;height:30px;border-radius:4px;background:var(--cobalt);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+.steps b{display:block}.steps span{color:var(--mute);font-size:15px}
+.when{background:var(--ink);color:var(--steel);border-radius:8px;padding:22px}
+.when .d{font-size:clamp(22px,3vw,30px);font-weight:800;font-stretch:118%;line-height:1.15;margin:6px 0 14px}
+.crew{display:flex;flex-wrap:wrap;gap:8px}.crew span{border:1px solid color-mix(in srgb,var(--steel) 40%,transparent);border-radius:4px;padding:4px 10px;font-size:14px}
+.req{margin:22px 0 0;padding-inline-start:20px;font-size:15px;color:var(--mute)}.req li{margin:6px 0}
+@media(max-width:860px){.impl{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="implementacion"><div class="wrap">
+  <h2>Cómo lo implementamos</h2>
+  <p class="lead">Un proyecto de punta a punta, con entregables documentados en cada etapa.</p>
+  <div class="impl">
+    <ol class="steps" id="steps"></ol>
+    <div>
+      <div class="when">
+        <span>Periodo de ejecución propuesto</span>
+        <p class="d">24 de agosto al 5 de diciembre de 2026</p>
+        <div class="crew"><span>1 líder de proyecto de TI</span><span>1 ingeniero en redes y telecom</span><span>3 técnicos de cableado</span><span>1 especialista en configuración</span><span>2 auxiliares de mantenimiento</span></div>
+      </div>
+      <h3 style="margin-top:28px">Lo que necesitamos para arrancar</h3>
+      <ul class="req">
+        <li>Obra civil terminada: ductos, plafones y paredes listos.</li>
+        <li>Nuevo proveedor de Internet contratado para encender y probar equipos.</li>
+        <li>Acceso a los sitios y cuartos de comunicaciones, y planos del inmueble.</li>
+        <li>Ventanas de migración autorizadas para cambiar de red con el menor tiempo fuera.</li>
+        <li>Capacidad eléctrica y térmica para PoE, Access Points y videovigilancia.</li>
+        <li>Switches y AP de marca empresarial sin licencias anuales, considerando importación.</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.sla{background:var(--plate)}
+.prio td:nth-child(2),.prio td:nth-child(3){white-space:nowrap;font-weight:700}
+.prio td:first-child b{display:inline-flex;align-items:center;gap:8px}.prio td:first-child b::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
+.prio td:last-child{color:var(--mute);font-size:15px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px;margin:22px 0 40px}
+.kpis div{border:1px solid var(--line);border-radius:6px;padding:16px;background:var(--steel)}.kpis b{display:block}.kpis span{font-size:15px;color:var(--mute)}
+.kpis code{display:block;font:500 14px/1.4 "Archivo",sans-serif;font-stretch:88%;margin-top:8px;color:var(--ink);overflow-wrap:anywhere}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 0}
+.tabs button{border:1.5px solid var(--line);background:transparent;border-radius:4px;padding:10px 14px;min-height:44px;font-weight:600}
+.tabs button[aria-selected=true]{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
+.ola td:first-child{font-weight:700;white-space:nowrap}.ola td:last-child{font-size:15px}
+.ola ul{margin:0;padding-inline-start:18px}
+</style>
+<section class="band sla" id="sla"><div class="wrap">
+  <h2>Niveles de servicio</h2>
+  <p class="lead">Soporte de lunes a viernes de 9:00 a 16:00 h por extensión o correo. Primero revisamos de forma remota; si no se resuelve, un ingeniero va al lugar. Lo que se reporta fuera de horario se atiende el siguiente día hábil.</p>
+  <div class="scroll"><table class="stack prio">
+    <thead><tr><th>Prioridad</th><th>Atención</th><th>Solución</th><th>Cuándo aplica</th></tr></thead>
+    <tbody id="prio"></tbody>
+  </table></div>
+  <div class="kpis">
+    <div><b>Disponibilidad 99 % al mes</b><span>Máximo unas 7 h sin servicio por fallas. No cuentan cortes del proveedor ni mantenimientos avisados con 3 días.</span><code>(720 h − 7 h) / 720 h × 100 = 99 %</code></div>
+    <div><b>Reportes a tiempo: 85 % o más</b><span>Cada reporte se registra para darle seguimiento.</span><code>Reportes resueltos a tiempo / Total de reportes × 100</code></div>
+    <div><b>Confidencialidad</b><span>Contraseñas, diagramas, direcciones IP y respaldos solo los consulta el personal de TI del área. TI no revisa el contenido del tráfico de los usuarios.</span></div>
+    <div><b>Seguridad</b><span>VLAN separadas, WPA3-Enterprise (802.1X) para el personal, portal cautivo para invitados, firewall que bloquea todo lo no permitido, administración solo por SSH o HTTPS y rack cerrado con llave.</span></div>
+  </div>
+  <h3>Compromisos por elemento (OLA)</h3>
+  <div class="tabs" role="tablist" id="olaTabs">
+    <button role="tab" id="t-red" aria-selected="true" aria-controls="olaPanel">Infraestructura de red</button>
+    <button role="tab" id="t-sw" aria-selected="false" aria-controls="olaPanel" tabindex="-1">Software de gestión de red</button>
+  </div>
+  <p class="lead" id="olaDesc" style="margin:14px 0 16px"></p>
+  <div class="scroll" id="olaPanel" role="tabpanel"><table class="stack ola">
+    <thead><tr><th>Nivel</th><th>Compromiso</th><th>Métrica y meta</th></tr></thead>
+    <tbody id="ola"></tbody>
+  </table></div>
+</div></section>
+
+<style>
+.lvl td:nth-child(2),.lvl td:nth-child(3){white-space:nowrap;font-weight:700}
+.lvl td:first-child small{display:block;color:var(--mute);font-weight:400}
+.lvl td:last-child{font-size:15px}
+.backs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin-top:22px}
+.backs div{background:var(--plate);border-radius:6px;padding:16px;border-top:3px solid var(--aqua)}.backs span{display:block;color:var(--mute);font-size:15px}
+</style>
+<section class="band" id="continuidad"><div class="wrap">
+  <h2>Si algo falla, así nos recuperamos</h2>
+  <p class="lead">Tiempos definidos con un análisis de impacto al negocio (BIA) conforme a ISO 22301 para cada proceso que sostiene el servicio.</p>
+  <div class="scroll"><table class="stack lvl">
+    <thead><tr><th>Proceso</th><th>Recuperación (RTO)</th><th>Interrupción máx. tolerable</th><th>Mínimo que se mantiene durante la falla</th></tr></thead>
+    <tbody id="lvl"></tbody>
+  </table></div>
+  <div class="backs" id="backs"></div>
+</div></section>
+
+<style>
+.riesg{background:var(--plate)}
+.crit td:nth-child(3),.crit td:nth-child(4),.crit td:nth-child(5){white-space:nowrap;font-variant-numeric:tabular-nums}
+.meter{display:inline-flex;gap:2px;vertical-align:middle;margin-inline-end:6px}.meter i{width:6px;height:14px;background:var(--line);border-radius:1px}.meter i.on{background:var(--cobalt)}
+:root[data-theme=dark] .meter i.on{background:var(--blue)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .meter i.on{background:var(--blue)}}
+.g{display:inline-block;min-width:36px;text-align:center;font-weight:800;padding:2px 8px;border-radius:3px;border:1.5px solid var(--line)}
+.g.V{background:var(--red);border-color:var(--red);color:#fff}.g.IV{border-color:var(--red);color:var(--red)}
+.crit td:last-child{font-size:15px;color:var(--mute)}
+.threats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;margin-top:24px}
+.threats div{border:1.5px solid var(--line);border-radius:6px;padding:16px;background:var(--steel)}.threats span{display:block;color:var(--mute);font-size:15px;margin-top:4px}
+</style>
+<section class="band riesg" id="riesgos"><div class="wrap">
+  <h2>Activos críticos y cómo los protegemos</h2>
+  <p class="lead">Inventario de activos según ISO/IEC 27001 y matriz de riesgos: confidencialidad (C), integridad (I) y disponibilidad (D) de 1 a 5, y grado de criticidad de I a V.</p>
+  <div class="scroll"><table class="stack crit">
+    <thead><tr><th>Activo</th><th>Responsable</th><th>C</th><th>I</th><th>D</th><th>Criticidad</th><th>Control que aplicamos</th></tr></thead>
+    <tbody id="crit"></tbody>
+  </table></div>
+  <div class="threats">
+    <div><b>Acceso físico sin control al cuarto de red</b><span>Cuarto con llave o biométrico, bitácora de entradas y port-security en los switches.</span></div>
+    <div><b>Dependencia de un solo proveedor de Internet</b><span>Segundo enlace con balanceo automático y filtrado anti-DDoS; datos móviles para el personal crítico mientras se contrata.</span></div>
+    <div><b>Aislamiento débil entre VLAN e invitados</b><span>Denegar por defecto, ACL restrictivas, DHCP Snooping y WPA3-Enterprise.</span></div>
+  </div>
+</div></section>
+
+<style>
+.team{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px;margin-bottom:36px}
+.card{background:var(--plate);border-radius:6px;padding:18px;border-top:4px solid var(--cobalt)}
+.card .role{color:var(--mute);font-size:15px;display:block;margin:2px 0 12px}
+.card dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:15px}.card dt{color:var(--mute)}.card dd{margin:0;overflow-wrap:anywhere}
+.card button{margin-top:12px;border:1.5px solid var(--line);background:transparent;border-radius:4px;padding:8px 12px;min-height:44px;font-size:14px;font-weight:600}
+.raci td:not(:first-child),.raci th:not(:first-child){text-align:center}
+.raci td b{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:3px;font-size:14px}
+.raci b.R{background:var(--cobalt);color:#fff}.raci b.A{background:var(--yel);color:#111827}.raci b.C{border:1.5px solid var(--ink)}.raci b.I{color:var(--mute)}
+.key{font-size:14px;color:var(--mute);margin-top:10px}
+</style>
+<section class="band" id="equipo"><div class="wrap">
+  <h2>Quién responde por el servicio</h2>
+  <p class="lead">Horario de atención de lunes a viernes, de 9:00 a 16:00 h.</p>
+  <div class="team" id="team"></div>
+  <h3 style="margin-bottom:12px">Matriz de responsabilidades (RACI)</h3>
+  <div class="scroll"><table class="stack raci">
+    <thead><tr><th>Actividad</th><th>Ingeniero de servicio</th><th>Jefe de área</th><th>Diseñador</th><th>Documentador</th></tr></thead>
+    <tbody id="raci"></tbody>
+  </table></div>
+  <p class="key">R ejecuta · A aprueba · C se consulta · I se informa</p>
+</div></section>
+
+<style>
+.foot{background:var(--cobalt);color:#dfe6ff;font-size:15px}
+.foot .wrap{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between}
+.foot b{color:#fff}
+</style>
+<footer class="band foot" style="padding-block:28px"><div class="wrap">
+  <span><b>Infraestructura física de red</b>, servicio 202663-1 del Departamento de Cómputo</span>
+  <span>Escuela Superior de Cómputo, Instituto Politécnico Nacional</span>
+</div></footer>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+
+/* Panel de parcheo */
+const col={u:'#5b86ff',a:'#ff6b66',g:'#f2b705',f:'#2fd3c9'};
+const map='uuuuuauuuugguuuuuaauuggf'.split('');
+const caps={all:'Cada cable lleva su etiqueta TIA/EIA-606 y su color de red, así cualquier técnico ubica un nodo en minutos.',u:'VLAN Usuarios: equipos de cómputo y Wi-Fi del personal con WPA3-Enterprise (802.1X).',a:'VLAN Administración: servidores y gestión de red, aislada de las demás redes.',g:'VLAN Invitados: Wi-Fi con portal cautivo que no llega a los servidores internos.',f:'Fibra troncal: enlaces de 10 Gbps entre switches de núcleo y distribución.'};
+const pp=$('pp');
+{
+ let s=`<rect x="0" y="0" width="960" height="96" rx="6" class="face"/><rect x="0" y="0" width="34" height="96" class="ear"/><rect x="926" y="0" width="34" height="96" class="ear"/>`;
+ s+=[22,74].map(y=>`<circle cx="17" cy="${y}" r="6" class="hole"/><circle cx="943" cy="${y}" r="6" class="hole"/>`).join('');
+ const X=i=>60+(i%12)*72, Y=i=>i<12?22:58;
+ s+=map.map((v,i)=>{const cx=X(i)+(i<12?6:22),y0=Y(i)+9,sw=(i%12-5.5)*5;
+   return `<path class="cord" data-v="${v}" d="M${cx} ${y0} C${cx} ${y0+90} ${cx+sw} ${y0+110} ${cx+sw*1.5} 250" fill="none" stroke="${col[v]}" stroke-width="5" stroke-linecap="round"/>`}).join('');
+ s+=map.map((v,i)=>`<g class="cord" data-v="${v}"><rect x="${X(i)}" y="${Y(i)}" width="28" height="18" rx="2" class="port"/><rect x="${X(i)+3}" y="${Y(i)+3}" width="22" height="12" rx="1.5" fill="${col[v]}"/></g>`).join('');
+ s+=map.map((v,i)=>`<text x="${X(i)+32}" y="${Y(i)+13}">${i+1}</text>`).join('');
+ pp.innerHTML=s;
+}
+const fb=[...document.querySelectorAll('.filters button')];
+const setV=v=>{fb.forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));pp.querySelectorAll('.cord').forEach(g=>g.classList.toggle('dim',v!=='all'&&g.dataset.v!==v));$('cap').textContent=caps[v]};
+fb.forEach(b=>b.addEventListener('click',()=>setV(b.dataset.v)));setV('all');
+
+/* Servicios */
+const svc=[['Cableado estructurado','Cobre Cat6/Cat6A y fibra óptica entre pisos o edificios, con canalización, patch panels, etiquetado y certificación de cada punto.'],['Cuarto de telecomunicaciones','Gabinetes organizados, energía regulada, UPS y acceso físico controlado.'],['Equipos de conmutación','Switches de acceso y distribución con PoE donde se requiera.'],['Router / firewall perimetral','Salida a Internet, NAT, filtrado y enrutamiento entre VLAN.'],['Red inalámbrica','Puntos de acceso Wi-Fi de alta densidad, hasta 25 usuarios a la vez por AP.'],['Enlace con el proveedor de Internet','Conexión principal y redundancia cuando se justifique.'],['Configuración básica de red','Segmentación en VLAN, direccionamiento IP y respaldo de configuraciones.']];
+$('rack').innerHTML=svc.map(s=>`<div class="unit"><span class="led"></span><div><h3>${esc(s[0])}</h3><p>${esc(s[1])}</p></div></div>`).join('');
+const ben=[['Conexión más rápida y estable','Sin cortes ni lentitud al enviar o descargar archivos pesados.'],['Fallas resueltas en minutos','Cables ordenados, etiquetados y protegidos reducen el tiempo medio de reparación.'],['Información protegida','Las VLAN separan el Wi-Fi de invitados de documentos y servidores internos.'],['Mejor cobertura Wi-Fi','Decenas de usuarios trabajando al mismo tiempo sin perder señal.'],['Crecimiento sin desorden','Conectar equipos nuevos es rápido y sin instalaciones costosas.']];
+$('ben').innerHTML=ben.map(b=>`<li><b>${esc(b[0])}</b><span>${esc(b[1])}</span></li>`).join('');
+
+/* Arquitectura */
+const L=[['#5b86ff','Proveedor de Internet','Enlace principal, con redundancia si se justifica.','Internet'],['#ff6b66','Perímetro','Router / firewall perimetral: NAT, filtrado y enrutamiento entre VLAN.','Enlace troncal'],['#2fa36b','Núcleo (cuarto de telecomunicaciones)','Switch de núcleo administrable: VLAN, direccionamiento IP y respaldo de configuración. Rack con patch panels etiquetados, UPS y energía regulada.','Fibra óptica troncal'],['#f2b705','Distribución','Switches de distribución por piso o edificio.','Fibra / cobre Cat6A'],['#8b5cf6','Acceso','Switches de acceso PoE y cableado horizontal Cat6 / Cat6A.','UTP Cat6 y PoE']];
+$('layers').innerHTML=L.map(l=>`<div class="layer" style="--c:${l[0]}"><h3>${esc(l[1])}</h3><p>${esc(l[2])}</p></div><div class="link" style="--c:${l[0]}"><span>${esc(l[3])}</span></div>`).join('')+
+ `<div class="ends"><div class="end" style="--c:#5b86ff"><b>Access Points Wi-Fi</b><span>Alimentados por PoE; SSID institucional y SSID de invitados.</span></div><div class="end" style="--c:#2fa36b"><b>VLAN Usuarios</b><span>Equipos de cómputo del personal.</span></div><div class="end" style="--c:#ff6b66"><b>VLAN Administración</b><span>Servidores y gestión de red.</span></div><div class="end" style="--c:#f2b705"><b>VLAN Invitados</b><span>Wi-Fi aislado de la red interna.</span></div></div>`;
+
+const steps=[['Levantamiento y diagnóstico','Planos, número de usuarios, puntos de red y ancho de banda.'],['Diseño de la topología','Estrella extendida con acceso, distribución y núcleo.'],['Cableado y certificación','Cobre y fibra, canalización, etiquetado y certificación de nodos.'],['Cuarto de telecomunicaciones','Gabinetes, energía regulada y UPS.'],['Instalación de equipos','Switches, router/firewall y Access Points.'],['Configuración','VLAN, direccionamiento IP y respaldos.'],['Pruebas y capacitación','Pruebas de aceptación y capacitación al personal de TI.'],['Documentación técnica','Diagramas e inventario, actualizados en máximo 10 días hábiles tras cada cambio.']];
+$('steps').innerHTML=steps.map(s=>`<li><div><b>${esc(s[0])}</b><span>${esc(s[1])}</span></div></li>`).join('');
+
+/* SLA */
+const prio=[['Crítica','var(--red)','1 h','8 h','Se cae toda la red o el Internet.'],['Alta','var(--yel)','2 h','1 día hábil','Falla un switch o AP y un área se queda sin red.'],['Media','var(--blue)','1 día hábil','3 días hábiles','Falla un nodo o el equipo de un usuario.'],['Baja','var(--aqua)','2 días hábiles','5 días hábiles','Nodo nuevo, cambio de VLAN o alta de equipo, si hay material.']];
+$('prio').innerHTML=prio.map(p=>`<tr style="--c:${p[1]}"><td><b>${esc(p[0])}</b></td><td>${esc(p[2])}</td><td>${esc(p[3])}</td><td>${esc(p[4])}</td></tr>`).join('');
+const ola={red:{d:'Cableado Cat6/Cat6A y fibra óptica, switches de acceso y distribución, router/firewall, puntos de acceso Wi-Fi, rack, UPS y enlace con el ISP.',r:[
+ ['Capacidad','Cada nodo de cobre da 1 Gbps y la fibra entre switches 10 Gbps. Los switches PoE alcanzan para AP y cámaras, con puertos libres para crecer.',['Uso del enlace en hora pico: menos de 80 %','Puertos libres: 10 % o más por switch','Hasta 25 usuarios a la vez por AP']],
+ ['Disponibilidad','Switches, firewall y AP encendidos todo el día. La UPS sostiene el rack en cortes cortos y da tiempo de apagar sin daños.',['99 % en switches de distribución y firewall','98 % en los AP','UPS de al menos 15 min, probada cada semestre']],
+ ['Seguridad','Red separada por VLAN, contraseñas de fábrica cambiadas, firmware al día y bitácora de cambios por equipo.',['Ningún equipo con contraseña de fábrica','Parches críticos en menos de 60 días','Reglas del firewall revisadas cada semestre']],
+ ['Respaldos','Copia de la configuración de cada switch, firewall y controlador Wi-Fi tras cada cambio y una vez al mes, fuera de los equipos.',['100 % de equipos respaldados cada mes','Se guardan las últimas 6 copias','Reconfiguración desde respaldo en menos de 2 h']],
+ ['Mantenimiento','Preventivo cada semestre (rack, UPS, conexiones y etiquetas) y correctivo cuando hay falla. Cortes en vacaciones, fines de semana o después de las 16:00 h.',['100 % de cumplimiento, 2 al año','Aviso con 3 días de anticipación']],
+ ['Mantenibilidad','Nodos y patch panels etiquetados, diagramas e inventario al día, y un switch y un AP de repuesto en almacén.',['MTTR de 8 h hábiles o menos','Documentación actualizada en máximo 10 días hábiles']],
+ ['Soporte al cliente','Reportes por extensión o correo, de lunes a viernes de 9:00 a 16:00 h, con registro para seguimiento.',['Tiempos según la prioridad del SLA','85 % o más de reportes resueltos a tiempo']]]},
+ sw:{d:'Sistema de monitoreo de red, controlador Wi-Fi local sin licencias anuales, servicio DHCP/DNS y carpeta de respaldos de configuración.',r:[
+ ['Capacidad','El monitoreo revisa todos los switches, el firewall y los AP. El DHCP tiene direcciones suficientes en cada VLAN.',['100 % de equipos activos en el monitoreo','Uso del DHCP: menos de 85 % por VLAN']],
+ ['Disponibilidad','DHCP/DNS y controlador Wi-Fi funcionando todo el día; el monitoreo manda un correo cuando un equipo deja de responder.',['99 % en DHCP/DNS','Alerta en menos de 10 min tras la caída']],
+ ['Seguridad','Cada ingeniero entra con su usuario y doble factor, con mínimo privilegio, solo por HTTPS o SSH, y queda registro de quién cambió qué.',['Ninguna cuenta compartida','Revisión mensual de la bitácora de accesos']],
+ ['Respaldos','Copia semanal de la configuración del monitoreo, el controlador Wi-Fi y el DHCP/DNS.',['RPO de 7 días','RTO de 1 día hábil','Se guardan 4 semanas de copias']],
+ ['Mantenimiento','Actualizaciones cada tres meses, o antes si sale un parche de seguridad importante, siempre fuera del horario de servicio.',['4 actualizaciones al año','Aviso con 3 días de anticipación']],
+ ['Mantenibilidad','Pasos de reinstalación y restauración por escrito; solo versiones que el fabricante todavía soporta.',['MTTR de 1 día hábil o menos','Ningún sistema en versión sin soporte']]]}};
+const tabs=[$('t-red'),$('t-sw')];
+const showOla=k=>{tabs.forEach(t=>{const on=t.id==='t-'+k;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1});$('olaDesc').textContent=ola[k].d;
+ $('ola').innerHTML=ola[k].r.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td><ul>${r[2].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></td></tr>`).join('')};
+tabs.forEach(t=>{t.addEventListener('click',()=>showOla(t.id.slice(2)));t.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const o=tabs.find(x=>x!==t);o.focus();showOla(o.id.slice(2))}})});
+showOla('red');
+
+/* Continuidad */
+const lvl=[['Seguridad de red','ESCOM_SEG_03','2 h','5 h','Firewall activo con regla de denegar todo y VLAN Administración aislada. Si no se garantiza, se apaga la red de invitados.'],['Operación y soporte','ESCOM_SOP_02','8 h hábiles','24 h','Internet al menos al 50 % o por enlace de respaldo, Administración conectada a servidores y un AP por piso: 60 % de los usuarios críticos cubiertos.'],['Mantenimiento','ESCOM_MAN_01','1 día hábil','120 h','Correctivo de fallas críticas y altas con un switch y un AP de repuesto, y vigilancia de temperatura y UPS.']];
+$('lvl').innerHTML=lvl.map(r=>`<tr><td><b>${esc(r[0])}</b><small>${esc(r[1])}</small></td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td>${esc(r[4])}</td></tr>`).join('');
+const backs=[['Respaldo tras cada cambio','Configuraciones cifradas y guardadas fuera de los equipos, más copia mensual.'],['Sin perder cambios aplicados','El punto de recuperación de las configuraciones es el último cambio registrado.'],['Repuestos en almacén','Un switch y un AP listos para sustitución inmediata.'],['Plan B en papel','Bitácora manual y diagramas impresos en el cuarto si los sistemas fallan.']];
+$('backs').innerHTML=backs.map(c=>`<div><b>${esc(c[0])}</b><span>${esc(c[1])}</span></div>`).join('');
+
+/* Riesgos */
+const m=v=>`<span class="meter" aria-hidden="true">${[1,2,3,4,5].map(i=>`<i class="${i<=v?'on':''}"></i>`).join('')}</span>${v}`;
+const crit=[['Equipos de conmutación y enrutamiento','J. Torres',3,5,5,'V','Switches de núcleo redundantes, fuentes dobles y monitoreo SNMP 24/7.'],['Cuarto de telecomunicaciones y UPS','F. Muñoz',1,3,5,'V','Baterías redundantes, climatización de respaldo y sensores de temperatura y humo.'],['Enlaces de comunicación e Internet','J. Torres',3,4,5,'V','Doble proveedor con balanceo automático y SLA de 4 h.'],['Segmentación lógica y direccionamiento IP','F. Muñoz',4,5,4,'V','VLAN críticas aisladas, ACL restrictivas y monitoreo de tráfico.'],['Cableado estructurado y patch panels','H. G. Gutiérrez',2,4,5,'IV','Troncales de fibra redundantes, canalización protegida y certificación TIA/EIA.'],['Respaldos y archivos de configuración','H. G. Gutiérrez',5,5,4,'IV','Copias cifradas AES-256 en sitio alterno y pruebas de restauración.'],['Puntos de acceso Wi-Fi','J. Torres',4,4,4,'III','WPA3-Enterprise (802.1X), portal cautivo y detección de Rogue AP.'],['Personal técnico y administradores','J. Torres',3,4,3,'III','Cuentas individuales con MFA, mínimo privilegio y capacitación anual.'],['Información documentada y bitácoras','H. G. Gutiérrez',4,4,3,'II','Repositorio con acceso por roles y credenciales cifradas.']];
+$('crit').innerHTML=crit.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td>${m(r[2])}</td><td>${m(r[3])}</td><td>${m(r[4])}</td><td><span class="g ${r[5]}">${r[5]}</span></td><td>${esc(r[6])}</td></tr>`).join('');
+
+/* Equipo */
+const team=[['Jesús Torres Pineda','Jefe de área y responsable del servicio. Autoriza cambios, ventanas de mantenimiento y escalamientos.','tpr1900@alumno.ipn.mx','321'],['Hervey Gabriel Gutiérrez Prats','Ingeniero de servicio 1 y documentador. Ing. en Redes y Telecomunicaciones.','gutierrezpratsgabriel@gmail.com','669'],['Fernando Muñoz Sánchez','Ingeniero de servicio 2 y diseñador de la topología.','fms1900@alumno.ipn.mx','123']];
+$('team').innerHTML=team.map(t=>`<div class="card"><h3>${esc(t[0])}</h3><span class="role">${esc(t[1])}</span><dl><dt>Correo</dt><dd>${esc(t[2])}</dd><dt>Extensión</dt><dd>${esc(t[3])}</dd><dt>Horario</dt><dd>9:00 a 16:00 h</dd></dl><button type="button" data-mail="${esc(t[2])}">Copiar correo</button></div>`).join('');
+$('team').addEventListener('click',async e=>{const b=e.target.closest('button[data-mail]');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.mail);b.textContent='Correo copiado'}catch{b.textContent='Copia el correo manualmente'}});
+const raci=[['Levantamiento y diagnóstico del sitio','RACI'],['Diseño de la topología física','CARI'],['Cableado y certificación de puntos','RAII'],['Cuarto de telecomunicaciones','RACI'],['Instalación de equipos de red','RACI'],['VLAN, direccionamiento IP y respaldos','RACI'],['Pruebas de aceptación y capacitación','RAII'],['Documentación técnica','CACR']];
+$('raci').innerHTML=raci.map(r=>`<tr><td>${esc(r[0])}</td>${[...r[1]].map(l=>`<td><b class="${l}">${l}</b></td>`).join('')}</tr>`).join('');
+}
+</script>
+</body>
+</html>
